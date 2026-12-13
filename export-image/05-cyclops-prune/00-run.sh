@@ -30,21 +30,22 @@ libfakeroot
 libfile-fcntllock-perl
 libgcc-14-dev
 libstdc++-14-dev
-linux-headers-6.18.34+rpt-common-rpi
-linux-headers-6.18.34+rpt-rpi-2712
-linux-headers-6.18.34+rpt-rpi-v8
-linux-headers-rpi-2712
-linux-headers-rpi-v8
 make
 patch
 "
 
 installed_packages="$(
-	for package in ${packages}; do
-		if chroot "${ROOTFS_DIR}" dpkg-query -W -f '${db:Status-Abbrev}' "${package}" 2>/dev/null | grep -q '^i'; then
-			printf '%s\n' "${package}"
-		fi
-	done
+	{
+		for package in ${packages}; do
+			if chroot "${ROOTFS_DIR}" dpkg-query -W -f '${db:Status-Abbrev}' "${package}" 2>/dev/null | grep -q '^i'; then
+				printf '%s\n' "${package}"
+			fi
+		done
+		# Match all installed linux-headers-* packages dynamically so kernel
+		# upgrades don't leave ~150MB of versioned header packages behind.
+		chroot "${ROOTFS_DIR}" dpkg-query -W -f '${db:Status-Abbrev}\t${Package}\n' 'linux-headers-*' 2>/dev/null |
+			awk '$1 ~ /^i/ { print $2 }'
+	} | sort -u
 )"
 
 if [ -n "${installed_packages}" ]; then

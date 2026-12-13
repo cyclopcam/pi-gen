@@ -240,7 +240,6 @@ raspi-utils
 udisks2
 unzip zip p7zip-full
 file
-bluez bluez-firmware
 rpi-keyboard-config
 rpi-keyboard-fw-update
 rpi-usb-gadget modemmanager-
@@ -269,13 +268,18 @@ Trixie packages left in place because there was no matching bookworm decision in
 the old change log:
 
 ```text
-bluez bluez-firmware
 rpi-keyboard-config
 rpi-keyboard-fw-update
 rpi-usb-gadget modemmanager-
 rpi-connect-lite
 rpifwcrypto
 ```
+
+Bluetooth packages (`bluez`, `bluez-firmware`) were subsequently removed from
+`stage2/01-sys-tweaks/00-packages` because Cyclops does not use Bluetooth and
+BlueZ 5.82 in Debian Trixie has unpatched radio-adjacent stack buffer overflows
+(`CVE-2026-80186`, `CVE-2026-19774`). Bluetooth hardware is also disabled via
+`dtoverlay=disable-bt` in `osimg/overlay/boot/config.txt`.
 
 Cloud-init is new in this trixie base and is explicitly disabled for Cyclops.
 `build-cyclops` writes `ENABLE_CLOUD_INIT=0`; `stage2/04-cloud-init/00-packages`
